@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="My.Blog — share stories, videos and ideas with communities around the world.">
+  <title>My.Blog — Your world, your stories</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+</head>
+<body>
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand large">✦ My.Blog</div>
+      <p class="muted" data-i18n="welcome">Your stories. Your community. The world.</p>
+      <div class="tabs">
+        <button class="tab active" id="show-login" type="button" data-i18n="login">Log in</button>
+        <button class="tab" id="show-signup" type="button" data-i18n="signup">Sign up</button>
+      </div>
+      <form id="auth-form">
+        <label><span data-i18n="email">Email</span><input id="auth-email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label><span data-i18n="password">Password</span><input id="auth-password" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></label>
+        <label id="username-wrap" class="hidden"><span data-i18n="username">Public username</span><input id="auth-username" maxlength="24" placeholder="your_name"></label>
+        <button class="primary full" id="auth-submit" type="submit">Log in</button>
+        <p class="small muted">Use a password you don't use elsewhere. My.Blog will never display your password.</p>
+        <p id="auth-message" class="message" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <a class="brand" href="#">✦ My.Blog</a>
+      <div class="top-actions">
+        <select id="language" aria-label="Language">
+          <option value="uz">O‘zbekcha</option><option value="en">English</option><option value="ru">Русский</option>
+        </select>
+        <span id="me-label" class="me-label"></span>
+        <button id="logout" class="ghost" data-i18n="logout">Log out</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="nav-item active" data-view="feed">⌂ <span data-i18n="feed">Home feed</span></button>
+        <button class="nav-item" data-view="create">＋ <span data-i18n="create">Create post</span></button>
+        <button class="nav-item" data-view="chat">✉ <span data-i18n="chat">Community chat</span></button>
+        <button class="nav-item" data-view="uzb">🇺🇿 <span>For Uzbeks</span></button>
+        <button class="nav-item" data-view="football">⚽ <span data-i18n="football">Football</span></button>
+        <button class="nav-item" data-view="sports">🏅 <span data-i18n="sports">Other sports & careers</span></button>
+        <div class="side-note">
+          <b>🔥 Flame score</b>
+          <p class="small muted">Earn activity flames by joining respectful conversations. It is an activity marker, not a popularity contest.</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="feed-view" class="view">
+          <div class="welcome-row">
+            <div><p class="eyebrow">MY.BLOG COMMUNITY</p><h1 data-i18n="discover">Discover stories</h1><p class="muted" data-i18n="discoverSub">Ideas, videos and conversations from the community.</p></div>
+            <button class="primary" data-go="create" data-i18n="write">＋ Write a post</button>
+          </div>
+          <div class="filters">
+            <button class="filter active" data-filter="all" data-i18n="all">All</button>
+            <button class="filter" data-filter="blog" data-i18n="blogs">Blogs</button>
+            <button class="filter" data-filter="video" data-i18n="videos">Videos</button>
+          </div>
+          <div id="posts" class="post-list"><div class="empty">Loading community posts…</div></div>
+        </section>
+
+        <section id="create-view" class="view hidden">
+          <div class="panel">
+            <p class="eyebrow">SHARE SOMETHING</p><h1 data-i18n="createTitle">Create a post</h1>
+            <form id="post-form">
+              <label><span data-i18n="postTitle">Title</span><input id="post-title" maxlength="120" required placeholder="What would you like to share?"></label>
+              <label><span data-i18n="category">Community</span>
+                <select id="post-category">
+                  <option value="general">🌍 General</option><option value="uzb">🇺🇿 For Uzbeks</option><option value="football">⚽ Football</option><option value="sports">🏅 Other sports & careers</option>
+                </select>
+              </label>
+              <label><span data-i18n="postType">Post type</span><select id="post-type"><option value="blog">Blog / text</option><option value="video">Video</option></select></label>
+              <label><span data-i18n="content">Your story</span><textarea id="post-content" rows="7" maxlength="10000" placeholder="Write your blog here…"></textarea></label>
+              <label><span data-i18n="media">Add a video, GIF or image (optional)</span><input id="post-file" type="file" accept="image/*,video/mp4,video/webm,image/gif"></label>
+              <p class="small muted">Be respectful. Don't upload private information or content you don't have permission to share. Max file size: 50 MB.</p>
+              <button class="primary" type="submit" data-i18n="publish">Publish</button><p id="post-message" class="message"></p>
+            </form>
+          </div>
+        </section>
+
+        <section id="chat-view" class="view hidden">
+          <div class="panel">
+            <p class="eyebrow">COMMUNITY</p><h1 data-i18n="chatTitle">Community chat</h1>
+            <p class="muted">Messages are visible to signed-in members of this community. Never share your address, phone number, passwords or other private details.</p>
+            <div id="messages" class="messages"><div class="empty">Loading chat…</div></div>
+            <form id="chat-form" class="chat-form">
+              <input id="chat-text" maxlength="1000" placeholder="Write a message…" autocomplete="off">
+              <label class="file-button" title="Attach GIF or sticker">GIF / Sticker<input id="chat-file" type="file" accept="image/gif,image/png,image/webp,image/jpeg"></label>
+              <button class="primary" type="submit">Send</button>
+            </form>
+            <p class="small muted">You can upload GIFs and sticker images from your computer. Only image files are accepted in chat.</p>
+          </div>
+        </section>
+
+        <section id="uzb-view" class="view hidden">
+          <div class="banner uzb-banner"><span>🇺🇿</span><div><p class="eyebrow">LOCAL COMMUNITY</p><h1>For Uzbeks</h1><p>O‘zbek tilidagi bloglar, suhbatlar va hamjamiyat.</p></div></div>
+          <div id="uzb-posts" class="post-list"></div>
+        </section>
+
+        <section id="football-view" class="view hidden">
+          <div class="banner football-banner"><span>⚽</span><div><p class="eyebrow">THE BEAUTIFUL GAME</p><h1 data-i18n="football">Football</h1><p>Match opinions, player stories, tactics and football videos.</p></div></div>
+          <div id="football-posts" class="post-list"></div>
+        </section>
+
+        <section id="sports-view" class="view hidden">
+          <div class="banner sports-banner"><span>🏅</span><div><p class="eyebrow">MORE THAN ONE GAME</p><h1 data-i18n="sports">Other sports & careers</h1><p>Explore other sports, creative work, learning and career stories.</p></div></div>
+          <div id="sports-posts" class="post-list"></div>
+        </section>
+      </main>
+    </div>
+    <footer>My.Blog · Be kind. Stay curious. Share safely.</footer>
+  </div>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
